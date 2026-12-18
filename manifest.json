@@ -1,0 +1,10 @@
+{
+    "name": "Interceptor",
+    "version": "1.0.1",
+    "supported": "3.2.1",
+    "type": "skill",
+    "themes": false,
+    "buttonColor": "#B6FF9A #000000",
+    "permissions": [],
+    "phrases": ["interceptor", "play interceptor"]
+}
