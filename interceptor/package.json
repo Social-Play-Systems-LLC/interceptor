@@ -1,11 +1,11 @@
 {
   "name": "@be/interceptor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Interceptor: tap the sky, catch the missiles with a blast, and keep the six cities.",
   "main": "index.js",
   "config": { "standalone": true },
   "jibo": { "main": "index.html", "type": "asset-pack", "display-name": "interceptor", "prompt": "Interceptor" },
   "engines": { "node": ">=6.0" },
   "syncDependencies": ["jibo", "@be/be-framework"],
-  "files": ["index.html", "index.js", "screen.js", "game.js"]
+  "files": ["index.html", "index.js", "screen.js", "game.js", "thanks.js"]
 }

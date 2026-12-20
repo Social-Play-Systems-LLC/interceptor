@@ -9,7 +9,7 @@ Missiles fall on six cities. Tap the sky where a blast should open. The nearest 
 3. Each battery has ten shots a wave, drawn as green pips. Empty pips mean that battery is dry. A destroyed battery comes back next wave.
 4. A missile that reaches a city destroys it. Cities do not come back, except one restored every 10,000 points.
 5. From wave 3, some missiles split. From wave 4, a plane crosses and drops another.
-6. Clear the sky for a bonus: 100 a city and 5 an unused shot. Swipe down or tap **Exit** to leave. **Again** starts over.
+6. Clear the sky for a bonus: 100 a city and 5 an unused shot. Tap **Exit** for a thank-you screen and a code for SocialPlaySystems.com, then tap **Exit** again to leave. Swipe down leaves right away. **Again** starts over.
 
 Your best score stays on the robot. Nothing else is saved, and nothing is sent off the robot.
 

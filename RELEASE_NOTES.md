@@ -1,4 +1,15 @@
-# Interceptor 1.0.1
+# Interceptor 1.0.2
+
+Interceptor is an original game by Social Play Systems, LLC.
+
+## 5x1 (BEam 3.2.1 or newer)
+
+Install `interceptor.zip` from this release.
+
+- Tap Exit for a thank-you screen with the Social Play Systems mark and a code for SocialPlaySystems.com. Tap Exit again to leave. Swipe down still leaves right away.
+- Requires BEam 3.2.1, the version this skill was tested on.
+
+## 1.0.1
 
 Interceptor is an original game by Social Play Systems, LLC.
 

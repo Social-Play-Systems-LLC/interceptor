@@ -5,6 +5,7 @@
  */
 var timers = require('timers');
 var Game = require('./game');
+var drawThanks = require('./thanks');
 
 var SKY_TOP = 64;
 var COLS = 16;
@@ -35,6 +36,9 @@ module.exports = function createInterceptorSkill(env) {
             this.generation = 0;
             this.closing = null;
             this.leaving = false;
+            this.thanks = false;
+            this.thanksUntil = 0;
+            this.thanksTimer = null;
             this.unlisten = [];
             this.tickTimer = null;
             this.world = null;
@@ -71,15 +75,29 @@ module.exports = function createInterceptorSkill(env) {
             if (c && c.text !== text) c.text = text;
         }
 
+        setPos(id, x, y) {
+            if (!this.view) return;
+            var c = this.view.getComponentById(id);
+            if (!c) return;
+            if (typeof c.setTargetPosition === 'function') c.setTargetPosition(x, y, true);
+        }
+
+        showPart(id, x, y, on) {
+            this.setPos(id, x, y);
+            if (!this.view) return;
+            var c = this.view.getComponentById(id);
+            if (c && c.display) c.display.visible = on;
+        }
+
         aim(col, row) {
-            if (!this.ready || !this.state) return;
+            if (this.thanks || !this.ready || !this.state) return;
             var x = col * CELL_W + CELL_W / 2;
             var y = SKY_TOP + row * CELL_H + CELL_H / 2;
             Game.launch(this.state, x, y);
         }
 
         again() {
-            if (!this.ready) return;
+            if (this.thanks || !this.ready) return;
             this.noteBest();
             this.notedDeath = false;
             this.state = Game.createRun(Math.random);
@@ -89,6 +107,10 @@ module.exports = function createInterceptorSkill(env) {
         sync() {
             var state = this.state;
             if (!state || !this.view) return;
+            if (this.thanks) {
+                this.fillThanks();
+                return;
+            }
             var best = this.bestScore;
             if (state.score > best) best = state.score;
             this.setLabel('score', 'SCORE  ' + state.score);
@@ -148,6 +170,7 @@ module.exports = function createInterceptorSkill(env) {
             var g = this.world;
             if (typeof g.clear === 'function') g.clear();
             drawField(g, this.state);
+            if (this.thanks) drawThanks(g);
         }
 
         startTick() {
@@ -155,6 +178,14 @@ module.exports = function createInterceptorSkill(env) {
             this.lastTick = Date.now();
             this.tickTimer = timers.setInterval(function () {
                 if (!self.ready || !self.state) return;
+                if (self.thanks) {
+                    if (Date.now() >= self.thanksUntil) self.leave();
+                    else {
+                        self.sync();
+                        self.draw();
+                    }
+                    return;
+                }
                 var now = Date.now();
                 var dt = now - self.lastTick;
                 self.lastTick = now;
@@ -183,6 +214,7 @@ module.exports = function createInterceptorSkill(env) {
                 return;
             }
             this.leaving = false;
+            this.thanks = false;
             this.loadBests();
             this.notedDeath = false;
             this.state = Game.createRun(Math.random);
@@ -243,11 +275,18 @@ module.exports = function createInterceptorSkill(env) {
                     label('score', '', 200, 24, 26, '#B6FF9A', 360),
                     label('best', '', 640, 24, 26, '#F3E2B0', 360),
                     label('wave', '', 1080, 24, 26, '#FFFFFF', 320),
-                    label('message', '', 640, 50, 20, '#D5D8DE', 1100)
+                    label('message', '', 640, 50, 20, '#D5D8DE', 1100),
+                    label('logo1', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('logo2', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('thanksTitle', '', 900, 900, 34, '#FFFFFF', 520),
+                    label('thanksBody', '', 900, 900, 24, '#E8F1FA', 520),
+                    label('thanksUrl', '', 900, 900, 26, '#7FD4FF', 520),
+                    label('thanksCopy', '', 620, 900, 20, '#C5D0DC', 760),
+                    label('thanksHint', '', 1134, 900, 18, '#FFE082', 260)
                 ].concat(cells, [
                     button('again', 36, 656, 220, 56, function () { self.again(); }),
                     label('againLabel', 'Again', 146, 684, 24, '#D6FFB0', 200),
-                    button('exit', 1024, 656, 220, 56, function () { self.leave(); }),
+                    button('exit', 1024, 656, 220, 56, function () { self.showThanks(); }),
                     label('exitLabel', 'Exit', 1134, 684, 24, '#D6FFB0', 200)
                 ])
             });
@@ -281,7 +320,53 @@ module.exports = function createInterceptorSkill(env) {
             });
         }
 
+        showThanks() {
+            if (this.thanks) {
+                this.leave();
+                return;
+            }
+            if (!this.view || this.leaving || this.closing) return;
+            this.thanks = true;
+            this.thanksUntil = Date.now() + 20000;
+            this.say('Thank you for playing.');
+            this.sync();
+            this.draw();
+            var self = this;
+            this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
+        }
+
+        fillThanks() {
+            var hide = ['score', 'best', 'wave', 'message', 'againLabel'];
+            var i;
+            for (i = 0; i < hide.length; i++) {
+                this.setLabel(hide[i], '');
+                this.showPart(hide[i], 640, 900, false);
+            }
+            this.showPart('again', 36, 900, false);
+            this.showPart('againLabel', 146, 900, false);
+            this.showPart('exit', 1024, 656, true);
+            this.showPart('exitLabel', 1134, 684, true);
+            this.setLabel('logo1', 'SOCIAL PLAY');
+            this.setLabel('logo2', 'SYSTEMS');
+            this.setLabel('thanksTitle', 'Thank you for playing!');
+            this.setLabel('thanksBody', 'See more of our games at');
+            this.setLabel('thanksUrl', 'SocialPlaySystems.com');
+            this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
+            this.setLabel('thanksHint', 'Tap Exit to leave');
+            this.showPart('logo1', 286, 196, true);
+            this.showPart('logo2', 286, 242, true);
+            this.showPart('thanksTitle', 900, 118, true);
+            this.showPart('thanksBody', 900, 168, true);
+            this.showPart('thanksUrl', 900, 500, true);
+            this.showPart('thanksCopy', 620, 568, true);
+            this.showPart('thanksHint', 1134, 620, true);
+        }
+
         leave() {
+            if (this.thanksTimer) {
+                timers.clearTimeout(this.thanksTimer);
+                this.thanksTimer = null;
+            }
             if (!this.view || this.leaving || this.closing) return;
             this.leaving = true;
             this.ready = false;
