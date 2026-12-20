@@ -18,3 +18,10 @@ Your best score stays on the robot. Nothing else is saved, and nothing is sent o
 5x1 BEam 3.2.1 or newer. No permissions requested.
 
 Interceptor is an original game by Social Play Systems, LLC (https://www.socialplaysystems.com). It is not made by Atari, Jibo Inc., or 5x1.
+
+## Phoenix
+
+The same game, including the Exit thank-you screen, is in the `phoenix/`
+folder for Jibo robots running Phoenix. Phoenix does not accept this kind
+of skill in its Skill Store, so it is installed with the official skill
+kit rather than from a store. See `phoenix/README.md`.

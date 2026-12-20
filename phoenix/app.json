@@ -1,0 +1,22 @@
+{
+  "appId": "app-fcf1ea1d-79f1-4f28-9c27-86f072c883b2",
+  "name": "@local/interceptor-2cc141e8-4c97-4073-8ec1-5471715aaad3",
+  "version": "1.0.2",
+  "minFirmware": "13.7.1",
+  "hostAbi": 1,
+  "entry": "entry.js",
+  "permissions": [
+    "display",
+    "speech"
+  ],
+  "optionalPermissions": [],
+  "launchNames": [],
+  "skills": [
+    "@local/interceptor-2cc141e8-4c97-4073-8ec1-5471715aaad3"
+  ],
+  "plugins": [],
+  "menuEntries": [
+    "Interceptor"
+  ],
+  "incomingPorts": []
+}
